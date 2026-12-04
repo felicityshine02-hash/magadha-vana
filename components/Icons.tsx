@@ -142,27 +142,3 @@ export function Spark(props: IconProps) {
     </svg>
   );
 }
-
-export function BrandTree(props: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 64 64"
-      fill="none"
-      aria-hidden="true"
-      {...props}
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <circle cx="32" cy="32" r="30" strokeWidth="1.1" opacity=".55" />
-      <path d="M32 52V32" />
-      <path d="M32 52v6M32 53c-4.5.6-8 2.8-10 5.5M32 53c4.5.6 8 2.8 10 5.5" />
-      <path
-        d="M32 32c-8.2.4-14-4.8-14-11.5 0-2.7 1-5.2 2.8-7C20.6 8 25.4 4.5 32 4.5s11.4 3.5 11.2 9c1.8 1.8 2.8 4.3 2.8 7 0 6.7-5.8 11.9-14 11.5Z"
-        opacity=".95"
-      />
-      <path d="M32 31V6M32 17c-3.8 0-6.8-1.8-8-4.7M32 22c3.8 0 6.8-1.8 8-4.7" opacity=".6" />
-    </svg>
-  );
-}

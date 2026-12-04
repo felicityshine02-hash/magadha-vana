@@ -1,21 +1,37 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowUpRight,
-  BrandTree,
   Instagram,
   Mail,
   MapPin,
 } from "@/components/Icons";
-import { palettes, type ThemeId } from "@/lib/content";
+import {
+  activePalettes,
+  paletteNumber,
+  shopRoute,
+  type ThemeId,
+} from "@/lib/content";
 
 type SiteFooterProps = {
   theme: ThemeId;
+  page?: "landing" | "shop";
 };
 
 const instagramUrl = "https://www.instagram.com/magadha_vana/";
 
-export function SiteFooter({ theme }: SiteFooterProps) {
-  const homeRoute = palettes.find((palette) => palette.id === theme)?.route ?? "/";
+export function SiteFooter({ theme, page = "landing" }: SiteFooterProps) {
+  const sectionHref = (id: string) => (page === "shop" ? `/#${id}` : `#${id}`);
+  const homeRoute =
+    activePalettes.find((palette) => palette.id === theme)?.route ??
+    activePalettes[0]?.route ??
+    "/";
+  const paletteCredit = activePalettes
+    .map(
+      (palette) =>
+        `${String(paletteNumber(palette.id)).padStart(2, "0")} ${palette.name}`,
+    )
+    .join(" · ");
 
   return (
     <footer className="site-footer">
@@ -24,7 +40,7 @@ export function SiteFooter({ theme }: SiteFooterProps) {
           <div className="footer-brand">
             <Link href={homeRoute} className="brand" aria-label="Magadha Vana home">
               <span className="brand-mark">
-                <BrandTree width={32} height={32} />
+                <Image src="/images/logo.png" alt="" width={54} height={54} />
               </span>
               <span className="brand-text">
                 <span className="brand-name">magadha vana</span>
@@ -56,16 +72,16 @@ export function SiteFooter({ theme }: SiteFooterProps) {
             <h4>Shop</h4>
             <ul>
               <li>
-                <a href="#shop">Cacao trail mixes</a>
+                <Link href={shopRoute}>Cacao trail mixes</Link>
               </li>
               <li>
-                <a href="#shop">Farm pantry</a>
+                <Link href={shopRoute}>Farm pantry</Link>
               </li>
               <li>
-                <a href="#shop">Forest honey</a>
+                <Link href={shopRoute}>Forest honey</Link>
               </li>
               <li>
-                <a href="#shop">All 70+ products</a>
+                <Link href={shopRoute}>All 70+ products</Link>
               </li>
             </ul>
           </div>
@@ -74,16 +90,13 @@ export function SiteFooter({ theme }: SiteFooterProps) {
             <h4>Visit</h4>
             <ul>
               <li>
-                <a href="#farmstay">Farmstay</a>
+                <a href={sectionHref("farmstay")}>Farmstay</a>
               </li>
               <li>
-                <a href="#birds">Bird blog</a>
+                <a href={sectionHref("birds")}>Bird blog</a>
               </li>
               <li>
-                <a href="#newsletter">Stay waitlist</a>
-              </li>
-              <li>
-                <a href="#farmstay">Getting here</a>
+                <a href={sectionHref("farmstay")}>Getting here</a>
               </li>
             </ul>
           </div>
@@ -127,8 +140,7 @@ export function SiteFooter({ theme }: SiteFooterProps) {
         <div className="footer-bottom">
           <p>© 2026 Magadha Vana · Farm-grown, forest-first.</p>
           <p className="footer-credit">
-            Four-palette landing concept · Canopy, Cacao Grove, Monsoon Fern &amp; Wild
-            Honey
+            {paletteCredit} landing concept · Farm-grown, forest-first.
           </p>
         </div>
       </div>

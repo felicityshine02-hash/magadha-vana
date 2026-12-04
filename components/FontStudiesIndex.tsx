@@ -2,8 +2,9 @@
 
 import type { CSSProperties } from "react";
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, BrandTree } from "@/components/Icons";
+import { ArrowRight, ArrowUpRight } from "@/components/Icons";
 import { fontStudies, type FontStudy } from "@/lib/fonts";
 
 type FilterId = "all" | "web" | "match" | "serif" | "sans" | "display";
@@ -47,7 +48,7 @@ export function FontStudiesIndex() {
         <header className="type-topbar">
           <Link href="/" className="type-brand">
             <span className="type-brand-mark">
-              <BrandTree width={22} height={22} />
+              <Image src="/images/logo.png" alt="" width={42} height={42} priority />
             </span>
             <span className="type-brand-text">
               <span className="type-brand-name">magadha vana</span>
@@ -74,9 +75,9 @@ export function FontStudiesIndex() {
                 <em>One forest.</em>
               </h1>
               <p className="type-lede">
-                The typefaces we keep returning to, set on the same Canopy
-                landing page. Same photographs, same words, same green. Only
-                the voice changes — so the difference is honest.
+                The typefaces we keep returning to, set on the same Monsoon
+                Fern landing page. Same photographs, same words, same forest.
+                Only the voice changes — so the difference is honest.
               </p>
               <div className="type-hero-actions">
                 <a className="type-btn type-btn-primary" href="#studies">
@@ -151,8 +152,8 @@ export function FontStudiesIndex() {
                 <span className="type-how-num">03 / The test</span>
                 <h3>One variable</h3>
                 <p>
-                  Every study opens the complete Canopy landing page. The
-                  palette, layout and copy never change.
+                  Every study opens the complete Monsoon Fern landing page.
+                  The layout and copy never change.
                 </p>
               </div>
             </div>

@@ -73,13 +73,18 @@
 }
 
 .type-brand-mark {
-  width: 38px;
-  height: 38px;
+  width: 42px;
+  height: 42px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--lab-line-strong);
+  flex-shrink: 0;
   border-radius: 50%;
-  color: var(--lab-gold);
+}
+
+.type-brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .type-brand-text {
@@ -816,8 +821,9 @@
 }
 
 .font-stage .site {
-  --font-fraunces: var(--stage-display);
-  --font-manrope: var(--stage-body);
+  --font-display: var(--stage-display);
+  --font-body: var(--stage-body);
+  --display: var(--stage-display);
   --display-weight: var(--stage-display-weight);
   --title-tracking: var(--stage-tracking);
 
@@ -1265,8 +1271,8 @@
 
 @media (max-width: 420px) {
   .type-brand-mark {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
   }
 
   .type-brand-name {

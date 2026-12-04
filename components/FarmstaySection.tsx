@@ -8,6 +8,8 @@ const amenities = [
   "Plantation and cacao walks on the farm",
 ];
 
+const instagramUrl = "https://www.instagram.com/magadha_vana/";
+
 export function FarmstaySection() {
   return (
     <section className="section" id="farmstay">
@@ -55,7 +57,12 @@ export function FarmstaySection() {
             <span className="chip">Campfire suppers</span>
           </div>
           <div className="section-actions">
-            <a className="btn btn-primary" href="#newsletter">
+            <a
+              className="btn btn-primary"
+              href={instagramUrl}
+              target="_blank"
+              rel="noreferrer noopener"
+            >
               Join the stay waitlist
               <ArrowRight width={16} height={16} />
             </a>

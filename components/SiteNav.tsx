@@ -1,21 +1,38 @@
 "use client";
 
 import { Fragment, useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { Bag, BrandTree, MapPin } from "@/components/Icons";
-import { navTabs, palettes, type NavTab, type ThemeId } from "@/lib/content";
+import { Bag, MapPin } from "@/components/Icons";
+import {
+  activePalettes,
+  navTabs,
+  paletteNumber,
+  shopRoute,
+  type NavTab,
+  type ThemeId,
+} from "@/lib/content";
 
 type SiteNavProps = {
   theme: ThemeId;
   cartCount: number;
+  page?: "landing" | "shop";
 };
 
-export function SiteNav({ theme, cartCount }: SiteNavProps) {
-  const [active, setActive] = useState<NavTab | "">("");
-  const homeRoute = palettes.find((palette) => palette.id === theme)?.route ?? "/";
+export function SiteNav({ theme, cartCount, page = "landing" }: SiteNavProps) {
+  const isShopPage = page === "shop";
+  const [active, setActive] = useState<NavTab | "">(isShopPage ? "shop" : "");
+  const homeRoute =
+    activePalettes.find((palette) => palette.id === theme)?.route ??
+    activePalettes[0]?.route ??
+    "/";
+
+  const sectionHref = (id: NavTab) => (isShopPage ? `/#${id}` : `#${id}`);
 
   useEffect(() => {
-    const ids: NavTab[] = ["shop", "farmstay", "birds", "story"];
+    if (isShopPage) return;
+
+    const ids: NavTab[] = ["farmstay", "birds", "story"];
     let frame = 0;
 
     const update = () => {
@@ -46,7 +63,7 @@ export function SiteNav({ theme, cartCount }: SiteNavProps) {
       window.removeEventListener("resize", onScroll);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [isShopPage]);
 
   return (
     <>
@@ -61,26 +78,32 @@ export function SiteNav({ theme, cartCount }: SiteNavProps) {
               <MapPin width={12} height={12} /> Hebri, Udupi
             </span>
           </p>
-          <div className="palette-dots" aria-label="Choose a colour palette">
+          <div className="palette-dots" aria-label="Colour palette">
             <span className="palette-dots-label">Palette</span>
             <div className="palette-dots-scroll">
-              {palettes.map((palette, index) => (
-                <Link
-                  key={palette.id}
-                  href={palette.route}
-                  className="palette-link"
-                  aria-current={theme === palette.id ? "page" : undefined}
-                  aria-label={`Palette ${index + 1}: ${palette.name}`}
-                >
-                  <span
-                    className="palette-swatch"
-                    style={{ background: palette.swatches[3] }}
-                  />
-                  <span className="palette-link-name">
-                    {String(index + 1).padStart(2, "0")} {palette.name}
-                  </span>
-                </Link>
-              ))}
+              {activePalettes.map((palette) => {
+                const number = String(paletteNumber(palette.id)).padStart(
+                  2,
+                  "0",
+                );
+                return (
+                  <Link
+                    key={palette.id}
+                    href={palette.route}
+                    className="palette-link"
+                    aria-current={theme === palette.id ? "page" : undefined}
+                    aria-label={`Palette ${number}: ${palette.name}`}
+                  >
+                    <span
+                      className="palette-swatch"
+                      style={{ background: palette.swatches[3] }}
+                    />
+                    <span className="palette-link-name">
+                      {number} {palette.name}
+                    </span>
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -90,7 +113,7 @@ export function SiteNav({ theme, cartCount }: SiteNavProps) {
         <div className="wrap nav">
           <Link href={homeRoute} className="brand" aria-label="Magadha Vana home">
             <span className="brand-mark">
-              <BrandTree width={30} height={30} />
+              <Image src="/images/logo.png" alt="" width={46} height={46} priority />
             </span>
             <span className="brand-text">
               <span className="brand-name">magadha vana</span>
@@ -98,41 +121,56 @@ export function SiteNav({ theme, cartCount }: SiteNavProps) {
             </span>
           </Link>
 
+          <nav className="tabs" aria-label="Primary">
+            {navTabs.map((tab, index) => {
+              const isShopTab = tab.id === "shop";
+              const isActive = isShopTab ? isShopPage : active === tab.id;
+
+              return (
+                <Fragment key={tab.id}>
+                  {isShopTab ? (
+                    <Link
+                      href={shopRoute}
+                      className={`tab ${isActive ? "is-active" : ""}`}
+                      aria-current={isActive ? "page" : undefined}
+                    >
+                      {tab.label}
+                    </Link>
+                  ) : (
+                    <a
+                      href={sectionHref(tab.id)}
+                      className={`tab ${isActive ? "is-active" : ""}`}
+                      aria-current={isActive ? "true" : undefined}
+                      onClick={() => {
+                        setActive(tab.id);
+                      }}
+                    >
+                      {tab.label}
+                    </a>
+                  )}
+                  {index === 0 ? (
+                    <Link href="/fonts" className="tab tab-fonts">
+                      Fonts
+                    </Link>
+                  ) : null}
+                </Fragment>
+              );
+            })}
+          </nav>
+
           <div className="nav-tools">
-            <a
-              href="#shop"
+            <Link
+              href={`${shopRoute}#shop`}
               className="bag-btn"
               aria-label={`Basket, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
             >
-              <Bag width={17} height={17} />
+              <Bag width={18} height={18} />
               <span className="bag-label">Basket</span>
               <span className="bag-count" aria-hidden="true">
                 {cartCount}
               </span>
-            </a>
+            </Link>
           </div>
-
-          <nav className="tabs" aria-label="Primary">
-            {navTabs.map((tab, index) => (
-              <Fragment key={tab.id}>
-                <a
-                  href={`#${tab.id}`}
-                  className={`tab ${active === tab.id ? "is-active" : ""}`}
-                  aria-current={active === tab.id ? "true" : undefined}
-                  onClick={() => {
-                    setActive(tab.id);
-                  }}
-                >
-                  {tab.label}
-                </a>
-                {index === 0 ? (
-                  <Link href="/fonts" className="tab tab-fonts">
-                    Fonts
-                  </Link>
-                ) : null}
-              </Fragment>
-            ))}
-          </nav>
         </div>
       </header>
     </>

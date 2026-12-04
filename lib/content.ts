@@ -7,6 +7,8 @@ export type Palette = {
   description: string;
   route: string;
   swatches: string[];
+  /** Archived palettes stay in the codebase but are never surfaced on the site. */
+  archived?: boolean;
 };
 
 export const palettes: Palette[] = [
@@ -17,6 +19,7 @@ export const palettes: Palette[] = [
     description: "Deep forest green, brass and warm cream — the quiet luxury of an old-growth grove.",
     route: "/",
     swatches: ["#071b12", "#123527", "#8fbf7a", "#e3c178", "#f7f3e8"],
+    archived: true,
   },
   {
     id: "cacao",
@@ -25,14 +28,15 @@ export const palettes: Palette[] = [
     description: "Roasted cacao, terracotta and date-sugar cream — an editorial nod to the harvest.",
     route: "/cacao",
     swatches: ["#160d08", "#4a2818", "#8b5a3c", "#e08a55", "#f8eee2"],
+    archived: true,
   },
   {
     id: "monsoon",
     name: "Monsoon Fern",
     mood: "Cool & alive",
-    description: "Monsoon teal, mist and a flash of coral — the glassy hush after rain.",
+    description: "Deep peacock teal, luminous sea-glass and warm coral — the glassy hush after rain.",
     route: "/monsoon",
-    swatches: ["#04161a", "#0d3b40", "#6fd3bc", "#eaa987", "#f2fbf9"],
+    swatches: ["#062429", "#0f4c54", "#1ec5b1", "#efb08c", "#f2fbfa"],
   },
   {
     id: "honey",
@@ -41,11 +45,23 @@ export const palettes: Palette[] = [
     description: "Charcoal olive, amber and cream — sun on a jar of forest honey.",
     route: "/honey",
     swatches: ["#141204", "#3a3612", "#e5b24a", "#9fae5a", "#faf4e2"],
+    archived: true,
   },
 ];
 
+export const activePalettes = palettes.filter((palette) => !palette.archived);
+
+export const shopRoute = "/shop";
+
+export const defaultTheme: ThemeId = activePalettes[0]?.id ?? "monsoon";
+
+export function paletteNumber(id: ThemeId) {
+  return palettes.findIndex((palette) => palette.id === id) + 1;
+}
+
 export type Slide = {
   id: string;
+  label: string;
   eyebrow: string;
   title: string;
   emphasis: string;
@@ -61,58 +77,99 @@ export type Slide = {
 
 export const slides: Slide[] = [
   {
-    id: "forest",
-    eyebrow: "Hebri · Udupi · Western Ghats",
-    title: "A food forest,",
-    emphasis: "not a factory.",
+    id: "vision",
+    label: "Vision",
+    eyebrow: "01 · Vision · Hebri, Western Ghats",
+    title: "Sustainable",
+    emphasis: "food forest experience.",
     description:
-      "Seventy-plus farm-grown foods from a biodiversity food forest in the foothills of the Western Ghats. Grown slowly, harvested honestly, packed at the farm.",
-    primary: { label: "Shop the harvest", href: "#shop" },
-    secondary: { label: "Our story", href: "#story" },
+      "We intercrop endemic Western Ghats fruit trees to boost yields, shelter wildlife, and craft naturally nurtured, sustainable forest produce.",
+    primary: { label: "Read our vision", href: "#story" },
+    secondary: { label: "Explore the harvest", href: "/shop" },
     facts: [
-      { value: "150+", label: "bird species" },
-      { value: "70+", label: "farm products" },
+      { value: "2018", label: "rooted in Hebri" },
+      { value: "25+", label: "native plant varieties" },
     ],
-    image: "/images/forest-stream.jpg",
-    alt: "A clear stream running between mossy rocks under a dense green forest canopy",
-    tag: "The river at first light",
+    image: "/images/hero-vision.webp",
+    alt: "Morning sunbeams filtering through the forest canopy onto a stone path, wooden bench, and shaded veranda at Magadha Vana",
+    tag: "01 · Vision",
     stamp: "Est. 2018",
   },
   {
-    id: "sale",
-    eyebrow: "Cacao harvest sale · this week",
-    title: "Slow-cured cacao,",
-    emphasis: "up to 25% off.",
+    id: "food-processing",
+    label: "Food processing",
+    eyebrow: "02 · Food Processing · Farm craft",
+    title: "Harvested here,",
+    emphasis: "crafted slowly.",
     description:
-      "Small-batch trail mixes from our single-origin cacao — caramelised with coconut sugar, dates, seeds and nuts. Harvested here, roasted here, packed here.",
-    primary: { label: "Shop the cacao sale", href: "#shop" },
-    secondary: { label: "Meet the harvest", href: "#shop" },
+      "Single-origin cacao, sun-dried spices and stone-milled flours processed right on the farm in micro-batches — slow-cured, unrefined and packed at peak freshness.",
+    primary: { label: "Explore farm foods", href: "/shop" },
+    secondary: { label: "Our process", href: "#story" },
     facts: [
-      { value: "25%", label: "harvest sale" },
-      { value: "100%", label: "farm-grown cacao" },
+      { value: "100%", label: "farm processed" },
+      { value: "0", label: "refined shortcuts" },
     ],
-    image: "/images/cacao-flatlay.jpg",
-    alt: "Cacao pod, beans and a bowl of cacao granola beside a Magadha Vana pouch",
-    tag: "Madana · trail-a-cacao",
-    stamp: "Harvest sale",
+    image: "/images/hero-food-processing-v2.webp",
+    alt: "Hands holding freshly cut heirloom turmeric and curcuma rhizomes in shades of orange, gold, white, and blue at Magadha Vana",
+    tag: "02 · Food Processing",
+    stamp: "Small batch",
   },
   {
-    id: "farmstay",
-    eyebrow: "Farmstay opening · December 2026",
-    title: "Wake to a dawn chorus.",
-    emphasis: "Stay a while.",
+    id: "sustainability",
+    label: "Sustainability & living",
+    eyebrow: "03 · Sustainability & Farm Living",
+    title: "Living with the",
+    emphasis: "rhythm of rain.",
     description:
-      "Riverside cottages, guided bird walks and unhurried farm meals inside a 150-species forest. A small number of stays open this winter.",
-    primary: { label: "Join the stay waitlist", href: "#newsletter" },
-    secondary: { label: "Explore the farmstay", href: "#farmstay" },
+      "Zero-chemical polyculture, rainwater stewardship and unhurried riverside stays — wake to mist over the canopy, firewood meals and living soil.",
+    primary: { label: "Explore the farmstay", href: "#farmstay" },
+    secondary: { label: "Ask about the stay", href: "https://www.instagram.com/magadha_vana/" },
     facts: [
-      { value: "Dec 2026", label: "first stays" },
-      { value: "3", label: "riverside rooms" },
+      { value: "Dec 2026", label: "farmstay opens" },
+      { value: "0", label: "chemicals, ever" },
     ],
-    image: "/images/butterfly.jpg",
-    alt: "A teal and charcoal butterfly resting on a bright green leaf",
-    tag: "Farmstay · opening soon",
+    image: "/images/hero-sustainability.jpg",
+    alt: "A clay-tiled sustainable farm cottage surrounded by lush Western Ghats forest and misty hills",
+    tag: "03 · Sustainability & Farm Living",
     stamp: "Waitlist open",
+  },
+  {
+    id: "birds",
+    label: "Birds",
+    eyebrow: "04 · Birds · Western Ghats corridor",
+    title: "A dawn chorus,",
+    emphasis: "150 voices strong.",
+    description:
+      "Leave the riverbank wild and the canopy answers. Over 150 recorded bird species — from Malabar trogons to paradise flycatchers — share our forest.",
+    primary: { label: "Read the bird blog", href: "#birds" },
+    secondary: { label: "Plan a bird walk", href: "#farmstay" },
+    facts: [
+      { value: "150+", label: "bird species" },
+      { value: "Dawn", label: "guided walks" },
+    ],
+    image: "/images/hero-birds.jpg",
+    alt: "A vibrant Malabar Trogon perched on a mossy branch inside the misty Western Ghats forest",
+    tag: "04 · Birds",
+    stamp: "150+ species",
+  },
+  {
+    id: "products",
+    label: "Products",
+    eyebrow: "05 · Products · Direct from the soil",
+    title: "Seventy-plus foods",
+    emphasis: "from one forest.",
+    description:
+      "Artisanal cacao trail mixes, wild forest honey, Malabar black pepper and shade-dried moringa — pure, traceable harvest delivered straight from our farm.",
+    primary: { label: "Shop all products", href: "/shop" },
+    secondary: { label: "See bestsellers", href: "/shop" },
+    facts: [
+      { value: "70+", label: "farm products" },
+      { value: "₹1,250+", label: "free shipping" },
+    ],
+    image: "/images/hero-products.jpg",
+    alt: "Glass jars of wild forest honey, roasted cacao nibs, black pepper and dried kokum on dark slate and wood",
+    tag: "05 · Products",
+    stamp: "70+ harvest items",
   },
 ];
 
@@ -122,6 +179,7 @@ export type Product = {
   id: string;
   name: string;
   category: ProductCategory;
+  kicker?: string;
   weight: string;
   price: number;
   compareAt?: number;
@@ -260,6 +318,117 @@ export const products: Product[] = [
   },
 ];
 
+export type ShopAisle = {
+  id: "spice" | "powders" | "magadha-vana";
+  title: string;
+  subtitle: string;
+  image: string;
+  imageAlt: string;
+  imagePosition?: string;
+  items: Product[];
+};
+
+function pickProduct(id: string, kicker?: string): Product {
+  const found = products.find((item) => item.id === id);
+  if (!found) {
+    throw new Error(`Unknown product id: ${id}`);
+  }
+  return kicker ? { ...found, kicker } : found;
+}
+
+export const shopAisles: ShopAisle[] = [
+  {
+    id: "spice",
+    title: "Spice",
+    subtitle: "Pepper, kokum, galangal & whole harvest spices.",
+    image: "/images/hero-products.jpg",
+    imageAlt:
+      "Bowls of Malabar black pepper, sun-dried kokum, cacao nibs and fresh herbs on dark slate and wood",
+    imagePosition: "center 55%",
+    items: [
+      pickProduct("malabar-pepper", "Farm spice"),
+      pickProduct("kokum-rinds", "Farm spice"),
+      {
+        id: "wild-galangal",
+        name: "Sun-dried Galangal",
+        category: "pantry",
+        kicker: "Farm spice",
+        weight: "100 g",
+        price: 290,
+        note: "Aromatic rhizomes dug from under the forest canopy and slow-cured whole.",
+        badge: "Root harvest",
+        image: "/images/farm-galangal.jpg",
+      },
+      {
+        id: "forest-spice-trio",
+        name: "Forest Spice Trio",
+        category: "pantry",
+        kicker: "Farm spice",
+        weight: "300 g",
+        price: 680,
+        compareAt: 790,
+        note: "Black pepper, sun-dried kokum and warm coastal whole spices packed together.",
+        badge: "Harvest bundle",
+        image: "/images/hero-products.jpg",
+      },
+    ],
+  },
+  {
+    id: "powders",
+    title: "Powders",
+    subtitle: "Stone-milled leaves, roots, green banana & turmeric blends.",
+    image: "/images/hero-food-processing.jpg",
+    imageAlt:
+      "Brass bowl of stone-milled golden farm powder with heirloom turmeric roots, cardamom and glass jars",
+    imagePosition: "center 60%",
+    items: [
+      pickProduct("moringa", "Farm powder"),
+      pickProduct("banana-flour", "Farm powder"),
+      {
+        id: "heirloom-turmeric-powder",
+        name: "Heirloom Turmeric Powder",
+        category: "pantry",
+        kicker: "Farm powder",
+        weight: "150 g",
+        price: 280,
+        note: "Deep-orange and golden curcuma rhizomes, sun-cured and stone-ground fresh.",
+        badge: "High curcumin",
+        image: "/images/hero-food-processing-v2.webp",
+      },
+      {
+        id: "turmeric-latte-mix",
+        name: "Turmeric Latte Mix",
+        category: "pantry",
+        kicker: "Farm powder",
+        weight: "150 g",
+        price: 360,
+        note: "Magadha Vana turmeric blended with Malabar pepper and warm Western Ghats spices.",
+        badge: "Spice blend",
+        image: "/images/cacao-flatlay.jpg",
+      },
+    ],
+  },
+  {
+    id: "magadha-vana",
+    title: "Magadha Vana",
+    subtitle: "Madana cacao mixes, wild forest honey & farm-crafted treats.",
+    image: "/images/product-coco-a-nut.jpg",
+    imageAlt:
+      "Madana Coco-a-nut cacao trail mix pouch beside a fresh cacao pod and toasted coconut cacao bowl",
+    imagePosition: "center 48%",
+    items: [
+      pickProduct("coco-a-nut"),
+      pickProduct("forest-honey", "Magadha Vana"),
+      pickProduct("date-a-cacao"),
+      pickProduct("energising-seeds"),
+      pickProduct("healthy-nuts"),
+      pickProduct("ko-kori-rotti"),
+      pickProduct("tropical-fruits"),
+      pickProduct("banana-gummies", "Magadha Vana"),
+    ],
+  },
+];
+
 export type Bird = {
   name: string;
   latin: string;
@@ -309,11 +478,126 @@ export const blogPosts = [
   },
 ];
 
-export const trustPoints = [
-  { title: "100% farm grown", detail: "Single-source harvest" },
-  { title: "No chemicals, ever", detail: "Naturally reared" },
-  { title: "70+ harvest products", detail: "From one food forest" },
-  { title: "Rooted in Tulu Nadu", detail: "Hebri · Udupi" },
+export type StorySectionItem = {
+  id: string;
+  align: "right" | "left";
+  eyebrow: string;
+  title: string;
+  emphasis: string;
+  description: string;
+  facts: { value: string; label: string }[];
+  primary: { label: string; href: string };
+  secondary: { label: string; href: string };
+  image: string;
+  alt: string;
+  flipImage?: boolean;
+  mobilePosition?: string;
+};
+
+export const storySections: StorySectionItem[] = [
+  {
+    id: "food-forest",
+    align: "right",
+    eyebrow: "01 · Food Forest",
+    title: "A living canopy,",
+    emphasis: "not a monocrop.",
+    description:
+      "Endemic fruit trees shade cacao, pepper climbs jackfruit, and wild roots hold the rain — growing nourishment by keeping the forest whole.",
+    facts: [
+      { value: "25+", label: "Native trees" },
+      { value: "0", label: "Chemicals" },
+      { value: "5 layers", label: "Canopy" },
+    ],
+    primary: { label: "Our story", href: "#story" },
+    secondary: { label: "Shop harvest", href: "/shop" },
+    image: "/images/hero-vision.jpg",
+    alt: "Misty Western Ghats food forest canopy with shade-grown cacao pods and a clear stream",
+    mobilePosition: "42% 40%",
+  },
+  {
+    id: "farmstay",
+    align: "left",
+    eyebrow: "02 · Farm Experiences",
+    title: "Slow mornings",
+    emphasis: "in the forest.",
+    description:
+      "Stay at Vana Kutira’s three riverside rooms opening Dec 2026. Wake to birdsong, walk the cacao groves, and eat firewood-cooked meals.",
+    facts: [
+      { value: "3", label: "River rooms" },
+      { value: "Dec 2026", label: "Opening" },
+      { value: "Full", label: "Farm board" },
+    ],
+    primary: {
+      label: "Join waitlist",
+      href: "https://www.instagram.com/magadha_vana/",
+    },
+    secondary: { label: "Bird life", href: "#birds" },
+    image: "/images/hero-sustainability.jpg",
+    alt: "Clay-tiled farm cottage nestled beside lush Western Ghats forest and misty hills",
+    mobilePosition: "64% 38%",
+  },
+  {
+    id: "birds",
+    align: "right",
+    eyebrow: "03 · Birds",
+    title: "A dawn chorus,",
+    emphasis: "150 voices strong.",
+    description:
+      "With our riverbank left wild, 150+ bird species share the canopy — from Malabar Trogons and Paradise Flycatchers to hornbills.",
+    facts: [
+      { value: "150+", label: "Bird species" },
+      { value: "Dawn", label: "Walks" },
+      { value: "Wild", label: "Riverbank" },
+    ],
+    primary: {
+      label: "Bird notes",
+      href: "https://www.instagram.com/magadha_vana/",
+    },
+    secondary: { label: "Plan a walk", href: "#farmstay" },
+    image: "/images/hero-birds.jpg",
+    alt: "A vibrant Malabar Trogon perched on a mossy branch inside the misty Western Ghats forest",
+    flipImage: true,
+    mobilePosition: "72% 30%",
+  },
+  {
+    id: "story",
+    align: "left",
+    eyebrow: "04 · Magadha Vana",
+    title: "Seven years of",
+    emphasis: "listening to the land.",
+    description:
+      "Rooted in Hebri since 2018, every small-batch harvest backs fair village work, monsoon tree planting, and zero-chemical stewardship.",
+    facts: [
+      { value: "2018", label: "In Hebri" },
+      { value: "Village", label: "Crafted" },
+      { value: "100%", label: "Traceable" },
+    ],
+    primary: { label: "See products", href: "#products" },
+    secondary: { label: "Visit farm", href: "#farmstay" },
+    image: "/images/hero-food-processing.jpg",
+    alt: "Farm-grown cacao beans, raw forest honey, heirloom turmeric and spices laid out at the Magadha Vana workshop",
+    mobilePosition: "64% 48%",
+  },
+  {
+    id: "products",
+    align: "right",
+    eyebrow: "05 · Products",
+    title: "Seventy-plus foods",
+    emphasis: "from one soil.",
+    description:
+      "Single-origin cacao mixes, raw forest honey, Malabar pepper, and shade-dried moringa — crafted on the farm with zero refined shortcuts.",
+    facts: [
+      { value: "70+", label: "Products" },
+      { value: "Small", label: "Batches" },
+      { value: "₹1,250+", label: "Free ship" },
+    ],
+    primary: { label: "Shop all", href: "/shop" },
+    secondary: { label: "Cacao mixes", href: "/shop" },
+    image: "/images/hero-products.jpg",
+    alt: "Glass jars of wild forest honey, cacao nibs, black pepper and dried kokum arranged on dark slate and wood",
+    flipImage: true,
+    mobilePosition: "68% 48%",
+  },
 ];
 
 export const navTabs = [

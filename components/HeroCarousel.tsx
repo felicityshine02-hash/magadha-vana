@@ -1,53 +1,119 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, PauseIcon, PlayIcon } from "@/components/Icons";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight } from "@/components/Icons";
 import { slides } from "@/lib/content";
 
-const AUTOPLAY_MS = 7000;
+const CLONE_COUNT = 3;
 
 export function HeroCarousel() {
-  const [index, setIndex] = useState(0);
-  const [hovered, setHovered] = useState(false);
-  const [userPaused, setUserPaused] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const count = slides.length;
+  // Clone 3 slides on each end so 2 waiting slides on the left and 2 on the right
+  // remain populated both at rest and mid-transition across circular wraps.
+  const trackSlides = useMemo(
+    () => [
+      ...slides.slice(-CLONE_COUNT),
+      ...slides,
+      ...slides.slice(0, CLONE_COUNT),
+    ],
+    [],
+  );
+
+  const [trackIndex, setTrackIndex] = useState(CLONE_COUNT);
+  const [instant, setInstant] = useState(false);
+  const [canAnimate, setCanAnimate] = useState(false);
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
 
+  const activeIndex =
+    (((trackIndex - CLONE_COUNT) % count) + count) % count;
+
+  // Re-enable CSS transition on the frame after an instant wrap snap.
   useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReducedMotion(query.matches);
-    sync();
-    query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
-  }, []);
+    if (!instant) return;
+    let frame2 = 0;
+    const frame1 = window.requestAnimationFrame(() => {
+      frame2 = window.requestAnimationFrame(() => {
+        setInstant(false);
+      });
+    });
+    return () => {
+      window.cancelAnimationFrame(frame1);
+      if (frame2) window.cancelAnimationFrame(frame2);
+    };
+  }, [instant]);
 
-  const goTo = useCallback((next: number) => {
-    setIndex((next + slides.length) % slides.length);
-  }, []);
+  const step = useCallback(
+    (delta: number) => {
+      setCanAnimate(true);
+      setInstant(false);
+      setTrackIndex((current) => {
+        const next = current + delta;
+        if (next < 1 || next >= trackSlides.length - 1) {
+          const currentReal =
+            (((current - CLONE_COUNT) % count) + count) % count;
+          return CLONE_COUNT + ((currentReal + delta + count) % count);
+        }
+        return next;
+      });
+    },
+    [count, trackSlides.length],
+  );
 
-  useEffect(() => {
-    if (hovered || userPaused || reducedMotion) return;
-    const timer = window.setTimeout(() => {
-      setIndex((current) => (current + 1) % slides.length);
-    }, AUTOPLAY_MS);
-    return () => window.clearTimeout(timer);
-  }, [index, hovered, userPaused, reducedMotion]);
+  const goTo = useCallback(
+    (targetReal: number) => {
+      const normalized = ((targetReal % count) + count) % count;
+      if (normalized === activeIndex) return;
+      setCanAnimate(true);
+      setInstant(false);
+      setTrackIndex(CLONE_COUNT + normalized);
+    },
+    [activeIndex, count],
+  );
 
-  const slide = slides[index];
-  const isPlaying = !userPaused && !reducedMotion;
+  const goToTrack = useCallback(
+    (targetTrack: number) => {
+      if (targetTrack === trackIndex) return;
+      const clamped = Math.max(1, Math.min(trackSlides.length - 2, targetTrack));
+      setCanAnimate(true);
+      setInstant(false);
+      setTrackIndex(clamped);
+    },
+    [trackIndex, trackSlides.length],
+  );
 
-  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+  const snapIfCloned = useCallback(() => {
+    if (trackIndex < CLONE_COUNT || trackIndex >= CLONE_COUNT + count) {
+      setCanAnimate(false);
+      setInstant(true);
+      setTrackIndex(CLONE_COUNT + activeIndex);
+    }
+  }, [trackIndex, count, activeIndex]);
+
+  const slide = slides[activeIndex];
+
+  const onPointerDown = (event: React.PointerEvent<HTMLElement>) => {
     swipeStart.current = { x: event.clientX, y: event.clientY };
   };
 
-  const onPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+  const onPointerUp = (event: React.PointerEvent<HTMLElement>) => {
     if (!swipeStart.current) return;
     const dx = event.clientX - swipeStart.current.x;
     const dy = event.clientY - swipeStart.current.y;
     swipeStart.current = null;
     if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy)) return;
-    goTo(dx < 0 ? index + 1 : index - 1);
+    step(dx < 0 ? 1 : -1);
+  };
+
+  const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      step(-1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      step(1);
+    }
   };
 
   return (
@@ -56,112 +122,146 @@ export function HeroCarousel() {
         className="hero"
         aria-roledescription="carousel"
         aria-label="Highlights from Magadha Vana"
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
         onPointerCancel={() => {
           swipeStart.current = null;
         }}
+        onKeyDown={onKeyDown}
       >
-        <div className="hero-inner">
-          <div className="hero-media">
-            {slides.map((item, itemIndex) => (
-              <div
-                key={item.id}
-                className={`hero-img ${itemIndex === index ? "is-active" : ""}`}
-                aria-hidden={itemIndex !== index}
-              >
-                <Image
-                  src={item.image}
-                  alt={item.alt}
-                  fill
-                  loading={itemIndex === 0 ? "eager" : "lazy"}
-                  sizes="(max-width: 900px) 100vw, 55vw"
-                />
-              </div>
-            ))}
-            <div className="hero-media-shade" aria-hidden="true" />
-            <span className="hero-tag">{slide.tag}</span>
-            <span className="hero-stamp" aria-hidden="true">
-              {slide.stamp}
-            </span>
-          </div>
+        <div
+          ref={trackRef}
+          className={`hero-track ${instant ? "is-instant" : ""}`}
+          style={{
+            transform: `translate3d(calc(50% - var(--main-w) / 2 - ${trackIndex} * (var(--side-w) + var(--slide-gap))), 0, 0)`,
+          }}
+          onTransitionEnd={(event) => {
+            if (
+              event.target === trackRef.current &&
+              event.propertyName === "transform"
+            ) {
+              snapIfCloned();
+            }
+          }}
+        >
+          {trackSlides.map((item, tIndex) => {
+            const distance = Math.abs(tIndex - trackIndex);
+            const isActive = distance === 0;
+            const isNear = distance === 1;
+            const isFar = distance === 2;
+            const isPrimaryHero = tIndex === CLONE_COUNT;
+            const Heading = isPrimaryHero ? "h1" : "h2";
 
-          <div className="hero-copy" key={`${slide.id}-${index}`}>
-            <p className="eyebrow">{slide.eyebrow}</p>
-            <h1>
-              {slide.title} <em>{slide.emphasis}</em>
-            </h1>
-            <p className="hero-text">{slide.description}</p>
-            <div className="hero-actions">
-              <a className="btn btn-primary" href={slide.primary.href}>
-                {slide.primary.label}
-                <ArrowRight width={16} height={16} />
-              </a>
-              <a className="btn btn-ghost" href={slide.secondary.href}>
-                {slide.secondary.label}
-              </a>
-            </div>
-            <div className="hero-facts">
-              {slide.facts.map((fact) => (
-                <div className="hero-fact" key={fact.label}>
-                  <strong>{fact.value}</strong>
-                  <span>{fact.label}</span>
+            const slideStateClass = [
+              "hero-slide",
+              isActive
+                ? "is-active"
+                : isNear
+                  ? "is-side is-near"
+                  : isFar
+                    ? "is-side is-far"
+                    : "is-side is-hidden",
+              isActive && canAnimate ? "is-entering" : "",
+            ]
+              .filter(Boolean)
+              .join(" ");
+
+            return (
+              <article
+                key={`${item.id}-${tIndex}`}
+                className={slideStateClass}
+                aria-hidden={!isActive}
+                onClick={() => {
+                  if (!isActive) {
+                    goToTrack(tIndex);
+                  }
+                }}
+              >
+                <div className="hero-media">
+                  <Image
+                    src={item.image}
+                    alt={item.alt}
+                    fill
+                    priority={distance <= 2}
+                    sizes="(max-width: 720px) 70vw, (max-width: 1180px) 60vw, 700px"
+                  />
                 </div>
-              ))}
-            </div>
-          </div>
+
+                <div className="hero-inner">
+                  <div className="hero-copy">
+                    <Heading className="hero-title">
+                      {item.title}
+                      <br />
+                      <em>{item.emphasis}</em>
+                    </Heading>
+                    <p className="hero-text">{item.description}</p>
+                    <div className="hero-actions">
+                      <a
+                        className="btn btn-primary"
+                        href={item.primary.href}
+                        tabIndex={isActive ? undefined : -1}
+                      >
+                        {item.primary.label}
+                        <ArrowRight width={16} height={16} />
+                      </a>
+                      <a
+                        className="btn btn-ghost"
+                        href={item.secondary.href}
+                        tabIndex={isActive ? undefined : -1}
+                      >
+                        {item.secondary.label}
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </section>
 
-      <div className="hero-bar">
-        <div className="hero-dots" aria-label="Choose a banner">
-          {slides.map((item, itemIndex) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`hero-dot ${itemIndex === index ? "is-active" : ""}`}
-              aria-label={`Show banner ${itemIndex + 1}: ${item.title} ${item.emphasis}`}
-              aria-current={itemIndex === index ? "true" : undefined}
-              onClick={() => goTo(itemIndex)}
-            />
-          ))}
+      <div className="wrap hero-bar">
+        <div className="hero-dots" role="tablist" aria-label="Choose a slide">
+          {slides.map((item, itemIndex) => {
+            const isActive = itemIndex === activeIndex;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                className={`hero-dot ${isActive ? "is-active" : ""}`}
+                aria-label={`Slide ${itemIndex + 1} of ${count}: ${item.label}`}
+                onClick={() => goTo(itemIndex)}
+              />
+            );
+          })}
         </div>
+
         <p className="hero-live sr-only" aria-live="polite">
-          Banner {index + 1} of {slides.length}: {slide.title} {slide.emphasis}
+          Slide {activeIndex + 1} of {count}: {slide.label} — {slide.title}{" "}
+          {slide.emphasis}
         </p>
+
         <div className="hero-tools">
           <span className="hero-count" aria-hidden="true">
-            {String(index + 1).padStart(2, "0")}
+            {String(activeIndex + 1).padStart(2, "0")}
             <i>/</i>
-            {String(slides.length).padStart(2, "0")}
+            {String(count).padStart(2, "0")}
           </span>
           <button
             type="button"
             className="circle-btn"
-            aria-label="Previous banner"
-            onClick={() => goTo(index - 1)}
+            aria-label="Previous slide"
+            onClick={() => step(-1)}
           >
             <ArrowLeft width={16} height={16} />
           </button>
           <button
             type="button"
             className="circle-btn"
-            aria-label={isPlaying ? "Pause banner rotation" : "Play banner rotation"}
-            onClick={() => setUserPaused((paused) => !paused)}
-          >
-            {isPlaying ? (
-              <PauseIcon width={15} height={15} />
-            ) : (
-              <PlayIcon width={15} height={15} />
-            )}
-          </button>
-          <button
-            type="button"
-            className="circle-btn"
-            aria-label="Next banner"
-            onClick={() => goTo(index + 1)}
+            aria-label="Next slide"
+            onClick={() => step(1)}
           >
             <ArrowRight width={16} height={16} />
           </button>

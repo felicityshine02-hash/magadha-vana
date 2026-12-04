@@ -48,7 +48,8 @@ export function ProductCard({ product, onAdd }: ProductCardProps) {
       </div>
       <div className="product-body">
         <p className="product-kicker">
-          {product.category === "cacao" ? "Cacao trail mix" : "Farm pantry"}
+          {product.kicker ??
+            (product.category === "cacao" ? "Cacao trail mix" : "Farm pantry")}
           <span aria-hidden="true">·</span>
           {product.weight}
         </p>

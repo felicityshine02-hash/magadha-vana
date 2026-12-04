@@ -9,6 +9,7 @@ import {
   Forum,
   Jost,
   League_Spartan,
+  Manrope,
   Marcellus,
   MuseoModerno,
   Poiret_One,
@@ -21,6 +22,12 @@ import "./fonts.css";
 const quicksand = Quicksand({
   subsets: ["latin"],
   variable: "--font-quicksand",
+  display: "swap",
+});
+
+const manrope = Manrope({
+  subsets: ["latin"],
+  variable: "--font-manrope",
   display: "swap",
 });
 
@@ -131,6 +138,7 @@ const glacialIndifference = localFont({
 
 const fontVariables = [
   quicksand.variable,
+  manrope.variable,
   museoModerno.variable,
   cinzel.variable,
   cinzelDecorative.variable,

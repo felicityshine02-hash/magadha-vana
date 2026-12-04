@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { LandingPage } from "@/components/LandingPage";
 import { ArrowLeft, ArrowRight } from "@/components/Icons";
+import { defaultTheme } from "@/lib/content";
 import type { FontStudy } from "@/lib/fonts";
 
 type FontPreviewProps = {
@@ -38,7 +39,7 @@ export function FontPreview({ studies, initialSlug }: FontPreviewProps) {
   const stageStyle = {
     "--stage-display": `var(${study.displayVar})`,
     "--stage-body":
-      mode === "full" ? `var(${study.bodyVar})` : "var(--font-manrope)",
+      mode === "full" ? `var(${study.bodyVar})` : "var(--font-quicksand)",
     "--stage-display-weight": study.displayWeight,
     "--stage-tracking": study.tracking,
   } as CSSProperties;
@@ -57,13 +58,13 @@ export function FontPreview({ studies, initialSlug }: FontPreviewProps) {
         data-typeface={study.slug}
         data-mode={mode}
       >
-        <LandingPage theme="canopy" />
+        <LandingPage theme={defaultTheme} />
       </div>
 
       <p className="sr-only" aria-live="polite">
         Now previewing {study.name}
         {isWeb ? ", the exact web font" : `, shown in ${study.renderedWith}`}, on
-        the Canopy landing page.
+        the Monsoon Fern landing page.
       </p>
 
       <div className="type-dock" role="region" aria-label="Type study controls">
