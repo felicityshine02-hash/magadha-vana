@@ -61,6 +61,7 @@ function BandAction({
 
 function StoryBand({ item }: { item: StorySectionItem }) {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -92,6 +93,53 @@ function StoryBand({ item }: { item: StorySectionItem }) {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const section = sectionRef.current;
+    const content = contentRef.current;
+    if (!section || !content) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      content.style.setProperty("--band-progress", "1");
+      return;
+    }
+
+    let frame = 0;
+    let lastProgress = -1;
+
+    const measure = () => {
+      frame = 0;
+      const rect = section.getBoundingClientRect();
+      const viewport = window.innerHeight || 1;
+      // Hold until 30% of the image height has entered the viewport, then
+      // reveal the copy slowly as the band continues rising into place.
+      const start = viewport - rect.height * 0.3;
+      const end = -viewport * 0.15;
+      const progress = Math.min(
+        1,
+        Math.max(0, (start - rect.top) / (start - end)),
+      );
+
+      if (Math.abs(progress - lastProgress) < 0.001) return;
+      lastProgress = progress;
+      content.style.setProperty("--band-progress", progress.toFixed(4));
+    };
+
+    const schedule = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(measure);
+    };
+
+    measure();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
   const bandStyle = item.mobilePosition
     ? ({ "--band-pos-mobile": item.mobilePosition } as CSSProperties)
     : undefined;
@@ -116,7 +164,7 @@ function StoryBand({ item }: { item: StorySectionItem }) {
       </div>
 
       <div className="wrap story-band-wrap">
-        <div className="story-band-content">
+        <div ref={contentRef} className="story-band-content">
           <p className="eyebrow story-band-swoosh story-band-eyebrow">
             {item.eyebrow}
           </p>

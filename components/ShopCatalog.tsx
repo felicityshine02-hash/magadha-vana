@@ -17,7 +17,6 @@ function AisleShowcaseCard({
   const [isVisible, setIsVisible] = useState(false);
 
   const direction = index % 2 === 0 ? "right" : "left";
-  const stepLabel = String(index + 1).padStart(2, "0");
 
   useEffect(() => {
     const node = cardRef.current;
@@ -61,7 +60,7 @@ function AisleShowcaseCard({
           alt={aisle.imageAlt}
           fill
           priority={index === 0}
-          sizes="(max-width: 960px) 100vw, 960px"
+          sizes="50vw"
           style={
             aisle.imagePosition
               ? { objectPosition: aisle.imagePosition }
@@ -71,18 +70,14 @@ function AisleShowcaseCard({
       </div>
       <span className="aisle-card-scrim" aria-hidden="true" />
       <span className="aisle-card-sheen" aria-hidden="true" />
-      <span className="aisle-card-rim" aria-hidden="true" />
 
       <div className="aisle-card-content">
-        <span className="aisle-index aisle-swoosh">
-          {stepLabel} · {aisle.items.length} farm goods
-        </span>
-
-        <div className="aisle-oval aisle-swoosh">
-          <h3 id={`aisle-title-${aisle.id}`} className="aisle-title">
-            {aisle.title}
-          </h3>
-        </div>
+        <h3
+          id={`aisle-title-${aisle.id}`}
+          className="aisle-title aisle-swoosh"
+        >
+          {aisle.title}
+        </h3>
 
         <p className="aisle-subtitle aisle-swoosh">{aisle.subtitle}</p>
 
@@ -96,29 +91,37 @@ function AisleShowcaseCard({
 }
 
 export function ShopCatalog() {
-  return (
-    <section className="section shop shop-page shop-aisles-page" id="shop">
-      <div className="wrap">
-        <div className="section-head">
-          <p className="eyebrow shop-hero-anim shop-hero-eyebrow">
-            Shop · Choose a section
-          </p>
-          <div className="shop-headline">
-            <h2 className="display shop-hero-anim shop-hero-title">
-              Explore by <em>harvest type.</em>
-            </h2>
-            <p className="lede shop-hero-anim shop-hero-lede">
-              Pick a section to browse farm-grown spices, stone-milled powders,
-              or Magadha Vana&apos;s signature cacao and wild forest honey.
-            </p>
-          </div>
-        </div>
+  useEffect(() => {
+    const section = document.querySelector<HTMLElement>(".shop-overview-page");
+    const header = document.querySelector<HTMLElement>(".site-header");
+    if (!section || !header) return;
 
-        <div className="aisle-stack aisle-stack-overview">
-          {shopAisles.map((aisle, index) => (
-            <AisleShowcaseCard key={aisle.id} aisle={aisle} index={index} />
-          ))}
-        </div>
+    const sync = () => {
+      section.style.setProperty("--shop-header-h", `${header.offsetHeight}px`);
+    };
+
+    sync();
+
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(sync);
+    observer?.observe(header);
+    window.addEventListener("resize", sync);
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", sync);
+    };
+  }, []);
+
+  return (
+    <section
+      className="section shop shop-page shop-aisles-page shop-overview-page"
+      id="shop"
+    >
+      <div className="aisle-stack aisle-stack-overview">
+        {shopAisles.map((aisle, index) => (
+          <AisleShowcaseCard key={aisle.id} aisle={aisle} index={index} />
+        ))}
       </div>
     </section>
   );

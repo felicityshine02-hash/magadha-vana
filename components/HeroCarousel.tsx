@@ -25,9 +25,46 @@ export function HeroCarousel() {
   const [canAnimate, setCanAnimate] = useState(false);
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
 
   const activeIndex =
     (((trackIndex - CLONE_COUNT) % count) + count) % count;
+
+  // Scroll-linked parallax for the carousel. The progress value is written
+  // straight to CSS so scrolling never triggers a React re-render.
+  useEffect(() => {
+    const node = wrapRef.current;
+    if (!node) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let frame = 0;
+    let lastProgress = -1;
+
+    const measure = () => {
+      frame = 0;
+      const travel = Math.max(1, node.offsetTop + node.offsetHeight);
+      const progress = Math.min(1, Math.max(0, window.scrollY / travel));
+
+      if (Math.abs(progress - lastProgress) < 0.002) return;
+      lastProgress = progress;
+      node.style.setProperty("--hero-progress", progress.toFixed(4));
+    };
+
+    const schedule = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(measure);
+    };
+
+    measure();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
 
   // Re-enable CSS transition on the frame after an instant wrap snap.
   useEffect(() => {
@@ -117,7 +154,7 @@ export function HeroCarousel() {
   };
 
   return (
-    <div className="hero-wrap">
+    <div ref={wrapRef} className="hero-wrap">
       <section
         className="hero"
         aria-roledescription="carousel"
@@ -204,13 +241,15 @@ export function HeroCarousel() {
                         {item.primary.label}
                         <ArrowRight width={16} height={16} />
                       </a>
-                      <a
-                        className="btn btn-ghost"
-                        href={item.secondary.href}
-                        tabIndex={isActive ? undefined : -1}
-                      >
-                        {item.secondary.label}
-                      </a>
+                      {item.secondary ? (
+                        <a
+                          className="btn btn-ghost"
+                          href={item.secondary.href}
+                          tabIndex={isActive ? undefined : -1}
+                        >
+                          {item.secondary.label}
+                        </a>
+                      ) : null}
                     </div>
                   </div>
                 </div>

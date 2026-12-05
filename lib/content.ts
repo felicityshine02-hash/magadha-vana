@@ -36,7 +36,7 @@ export const palettes: Palette[] = [
     mood: "Cool & alive",
     description: "Deep peacock teal, luminous sea-glass and warm coral — the glassy hush after rain.",
     route: "/monsoon",
-    swatches: ["#062429", "#0f4c54", "#1ec5b1", "#efb08c", "#f2fbfa"],
+    swatches: ["#062429", "#0f4c54", "#2b9a8e", "#efb08c", "#f2fbfa"],
   },
   {
     id: "honey",
@@ -67,7 +67,7 @@ export type Slide = {
   emphasis: string;
   description: string;
   primary: { label: string; href: string };
-  secondary: { label: string; href: string };
+  secondary?: { label: string; href: string };
   facts: { value: string; label: string }[];
   image: string;
   alt: string;
@@ -80,12 +80,11 @@ export const slides: Slide[] = [
     id: "vision",
     label: "Vision",
     eyebrow: "01 · Vision · Hebri, Western Ghats",
-    title: "Sustainable",
-    emphasis: "food forest experience.",
+    title: "On a path to create an",
+    emphasis: "eco-friendly, sustainable food forest experience.",
     description:
-      "We intercrop endemic Western Ghats fruit trees to boost yields, shelter wildlife, and craft naturally nurtured, sustainable forest produce.",
+      "We plant more endemic Western Ghats fruit trees, study how diversity improves yield, and promote intercropping's advantages. Each harvest becomes value-added, naturally nurtured produce. This stays true to our sustainability vision while holding space for the flora and fauna, our real shareholders.",
     primary: { label: "Read our vision", href: "#story" },
-    secondary: { label: "Explore the harvest", href: "/shop" },
     facts: [
       { value: "2018", label: "rooted in Hebri" },
       { value: "25+", label: "native plant varieties" },
@@ -319,7 +318,7 @@ export const products: Product[] = [
 ];
 
 export type ShopAisle = {
-  id: "spice" | "powders" | "magadha-vana";
+  id: "spice" | "powders" | "magadha-vana" | "madana";
   title: string;
   subtitle: string;
   image: string;
@@ -341,10 +340,10 @@ export const shopAisles: ShopAisle[] = [
     id: "spice",
     title: "Spice",
     subtitle: "Pepper, kokum, galangal & whole harvest spices.",
-    image: "/images/hero-products.jpg",
+    image: "/images/hero-food-processing.jpg",
     imageAlt:
-      "Bowls of Malabar black pepper, sun-dried kokum, cacao nibs and fresh herbs on dark slate and wood",
-    imagePosition: "center 55%",
+      "Brass bowl of golden farm spices and stone-milled powders with heirloom turmeric roots and glass jars",
+    imagePosition: "center 60%",
     items: [
       pickProduct("malabar-pepper", "Farm spice"),
       pickProduct("kokum-rinds", "Farm spice"),
@@ -377,10 +376,10 @@ export const shopAisles: ShopAisle[] = [
     id: "powders",
     title: "Powders",
     subtitle: "Stone-milled leaves, roots, green banana & turmeric blends.",
-    image: "/images/hero-food-processing.jpg",
+    image: "/images/powders-turmeric-latte-crop.png",
     imageAlt:
-      "Brass bowl of stone-milled golden farm powder with heirloom turmeric roots, cardamom and glass jars",
-    imagePosition: "center 60%",
+      "Jar of golden turmeric latte mix with fresh turmeric root, cinnamon and red flowers on dark wood",
+    imagePosition: "center 50%",
     items: [
       pickProduct("moringa", "Farm powder"),
       pickProduct("banana-flour", "Farm powder"),
@@ -411,11 +410,11 @@ export const shopAisles: ShopAisle[] = [
   {
     id: "magadha-vana",
     title: "Magadha Vana",
-    subtitle: "Madana cacao mixes, wild forest honey & farm-crafted treats.",
-    image: "/images/product-coco-a-nut.jpg",
+    subtitle: "Wild forest honey, signature harvests & farm-crafted treats.",
+    image: "/images/hero-products.jpg",
     imageAlt:
-      "Madana Coco-a-nut cacao trail mix pouch beside a fresh cacao pod and toasted coconut cacao bowl",
-    imagePosition: "center 48%",
+      "Bowls of Malabar black pepper, sun-dried kokum, cacao nibs and fresh herbs on dark slate and wood",
+    imagePosition: "center 55%",
     items: [
       pickProduct("coco-a-nut"),
       pickProduct("forest-honey", "Magadha Vana"),
@@ -425,6 +424,23 @@ export const shopAisles: ShopAisle[] = [
       pickProduct("ko-kori-rotti"),
       pickProduct("tropical-fruits"),
       pickProduct("banana-gummies", "Magadha Vana"),
+    ],
+  },
+  {
+    id: "madana",
+    title: "Madana",
+    subtitle: "Pure cacao chocolates, bars & single-origin cacao products.",
+    image: "/images/product-coco-a-nut.jpg",
+    imageAlt:
+      "Madana Coco-a-nut cacao trail mix pouch beside a fresh cacao pod and toasted coconut cacao bowl",
+    imagePosition: "center 48%",
+    items: [
+      pickProduct("coco-a-nut", "Madana cacao"),
+      pickProduct("date-a-cacao", "Madana cacao"),
+      pickProduct("energising-seeds", "Madana cacao"),
+      pickProduct("healthy-nuts", "Madana cacao"),
+      pickProduct("ko-kori-rotti", "Madana cacao"),
+      pickProduct("tropical-fruits", "Madana cacao"),
     ],
   },
 ];

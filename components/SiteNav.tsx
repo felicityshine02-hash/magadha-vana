@@ -3,11 +3,10 @@
 import { Fragment, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Bag, MapPin } from "@/components/Icons";
+import { Bag } from "@/components/Icons";
 import {
   activePalettes,
   navTabs,
-  paletteNumber,
   shopRoute,
   type NavTab,
   type ThemeId,
@@ -67,48 +66,6 @@ export function SiteNav({ theme, cartCount, page = "landing" }: SiteNavProps) {
 
   return (
     <>
-      <div className="notice">
-        <div className="wrap notice-inner">
-          <p className="notice-copy">
-            <strong>Free shipping across India</strong> over ₹1,250
-            <span className="notice-divider" aria-hidden="true">
-              ·
-            </span>
-            <span className="notice-place">
-              <MapPin width={12} height={12} /> Hebri, Udupi
-            </span>
-          </p>
-          <div className="palette-dots" aria-label="Colour palette">
-            <span className="palette-dots-label">Palette</span>
-            <div className="palette-dots-scroll">
-              {activePalettes.map((palette) => {
-                const number = String(paletteNumber(palette.id)).padStart(
-                  2,
-                  "0",
-                );
-                return (
-                  <Link
-                    key={palette.id}
-                    href={palette.route}
-                    className="palette-link"
-                    aria-current={theme === palette.id ? "page" : undefined}
-                    aria-label={`Palette ${number}: ${palette.name}`}
-                  >
-                    <span
-                      className="palette-swatch"
-                      style={{ background: palette.swatches[3] }}
-                    />
-                    <span className="palette-link-name">
-                      {number} {palette.name}
-                    </span>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </div>
-
       <header className="site-header">
         <div className="wrap nav">
           <Link href={homeRoute} className="brand" aria-label="Magadha Vana home">
