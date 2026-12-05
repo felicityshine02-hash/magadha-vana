@@ -75,7 +75,8 @@ function StoryBand({ item }: { item: StorySectionItem }) {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
+          // Reveal only once at least 40% of the band's image is on screen.
+          if (entry.intersectionRatio >= 0.4) {
             setIsVisible(true);
             observer.disconnect();
             break;
@@ -83,8 +84,8 @@ function StoryBand({ item }: { item: StorySectionItem }) {
         }
       },
       {
-        threshold: 0.18,
-        rootMargin: "0px 0px -8% 0px",
+        threshold: [0, 0.4],
+        rootMargin: "0px",
       },
     );
 

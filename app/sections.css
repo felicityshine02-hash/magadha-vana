@@ -54,8 +54,8 @@
 }
 
 .product-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(12px, 1.6vw, 18px);
 }
 
@@ -98,7 +98,7 @@
 
 .product-media {
   position: relative;
-  flex: 0 0 clamp(170px, 21vw, 260px);
+  flex: 0 0 clamp(140px, 16vw, 210px);
   min-height: 180px;
   overflow: hidden;
   background: #072428;
@@ -250,7 +250,7 @@
   flex-direction: column;
   gap: 6px;
   min-width: 0;
-  padding: clamp(16px, 2vw, 24px);
+  padding: clamp(14px, 1.6vw, 20px);
 }
 
 .product-kicker {
@@ -285,7 +285,7 @@
 .product-foot {
   display: flex;
   align-items: flex-end;
-  justify-content: space-between;
+  justify-content: flex-start;
   flex-wrap: wrap;
   gap: 12px;
   margin-top: auto;
@@ -304,8 +304,8 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 1px;
-  min-width: 96px;
-  padding: 8px 12px;
+  min-width: 88px;
+  padding: 7px 10px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.03);
@@ -354,6 +354,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  margin-left: auto;
   padding: 8px 14px;
   border: 1px solid var(--line-strong);
   border-radius: var(--btn-radius);
@@ -769,7 +770,7 @@
 
 /* Hover is only available on devices with a real pointer. Touch screens can
    keep a sticky hover on the last-tapped card after navigating back, which
-   made "Explore Spice" appear highlighted by default. */
+   made "Explore Spices" appear highlighted by default. */
 @media (hover: hover) {
   .aisle-card.is-visible:hover {
     transform: translateY(-6px);
@@ -935,6 +936,7 @@
 .aisle-stack-overview .aisle-cta {
   padding: clamp(4px, 0.72vh, 6.4px) 13px;
   font-size: 8px;
+  white-space: nowrap;
 }
 
 @media (max-width: 720px) {
@@ -1624,8 +1626,8 @@
     )
     skewX(calc(var(--swoosh-dir) * -1.2deg));
   transition:
-    opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1) var(--swoosh-delay),
-    transform 0.78s cubic-bezier(0.22, 1, 0.36, 1) var(--swoosh-delay);
+    opacity 1.15s cubic-bezier(0.33, 1, 0.68, 1) var(--swoosh-delay),
+    transform 1.4s cubic-bezier(0.16, 1, 0.3, 1) var(--swoosh-delay);
 }
 
 .story-band.is-visible .story-band-swoosh {
@@ -2056,7 +2058,7 @@
 
 @media (max-width: 959px) {
   .product-media {
-    flex-basis: clamp(150px, 24vw, 220px);
+    flex-basis: clamp(120px, 15vw, 170px);
   }
 }
 
@@ -2083,6 +2085,14 @@
     position: static;
   }
 
+  .product-list {
+    grid-template-columns: 1fr;
+  }
+
+  .product-media {
+    flex-basis: clamp(140px, 24vw, 210px);
+  }
+
   .section {
     padding-block: clamp(42px, 6vw, 64px);
   }
@@ -2099,7 +2109,9 @@
 
   .hero-slide {
     height: auto;
-    min-height: 430px;
+    min-height: 516px;
+    align-items: center;
+    align-items: safe center;
   }
 
   .hero-inner {
@@ -2232,7 +2244,7 @@
 
   .hero-slide {
     height: auto;
-    min-height: 400px;
+    min-height: 480px;
   }
 
   .hero-bar {
@@ -2290,7 +2302,7 @@
 
   .hero-slide {
     height: auto;
-    min-height: 380px;
+    min-height: 456px;
   }
 
   .hero-inner {
