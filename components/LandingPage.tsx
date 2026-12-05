@@ -11,7 +11,7 @@ type LandingPageProps = {
 
 export function LandingPage({ theme }: LandingPageProps) {
   return (
-    <div className={`site theme-${theme}`} data-theme={theme}>
+    <div className={`site site-landing theme-${theme}`} data-theme={theme}>
       <div className="site-bg" aria-hidden="true" />
       <div className="site-pattern" aria-hidden="true" />
 

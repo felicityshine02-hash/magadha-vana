@@ -14,7 +14,7 @@ export function ShopAisleCatalog({ aisle, onAdd }: ShopAisleCatalogProps) {
   return (
     <section className="section shop shop-page shop-aisles-page" id="shop">
       <div className="wrap">
-        <div className="shop-back-row">
+        <div className="shop-back-row shop-hero-anim">
           <Link href="/shop" className="ghost-link">
             <ArrowLeft width={14} height={14} />
             All shop sections
@@ -22,13 +22,15 @@ export function ShopAisleCatalog({ aisle, onAdd }: ShopAisleCatalogProps) {
         </div>
 
         <div className="aisle-head aisle-head-detail">
-          <div className="aisle-oval">
+          <div className="aisle-oval shop-hero-anim shop-hero-delay-1">
             <h1 className="aisle-title">{aisle.title}</h1>
           </div>
-          <p className="aisle-subtitle">{aisle.subtitle}</p>
+          <p className="aisle-subtitle shop-hero-anim shop-hero-delay-2">
+            {aisle.subtitle}
+          </p>
         </div>
 
-        <div className="shop-tools">
+        <div className="shop-tools shop-hero-anim shop-hero-delay-3">
           <nav className="filters shop-aisle-jumps" aria-label="Switch category">
             {shopAisles.map((entry) => (
               <Link
@@ -46,9 +48,14 @@ export function ShopAisleCatalog({ aisle, onAdd }: ShopAisleCatalogProps) {
           </p>
         </div>
 
-        <div className="product-grid">
-          {aisle.items.map((product) => (
-            <ProductCard key={product.id} product={product} onAdd={onAdd} />
+        <div className="product-grid" data-variant={aisle.id}>
+          {aisle.items.map((product, index) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              onAdd={onAdd}
+              index={index}
+            />
           ))}
         </div>
 

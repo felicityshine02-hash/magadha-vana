@@ -52,6 +52,7 @@ function AisleShowcaseCard({
       ref={cardRef}
       href={`/shop/${aisle.id}`}
       className={`aisle-card is-from-${direction} ${isVisible ? "is-visible" : ""}`}
+      data-aisle={aisle.id}
       aria-labelledby={`aisle-title-${aisle.id}`}
     >
       <div className="aisle-card-media" aria-hidden="true">
@@ -69,6 +70,7 @@ function AisleShowcaseCard({
         />
       </div>
       <span className="aisle-card-scrim" aria-hidden="true" />
+      <span className="aisle-card-aura" aria-hidden="true" />
       <span className="aisle-card-sheen" aria-hidden="true" />
 
       <div className="aisle-card-content">

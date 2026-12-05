@@ -56,7 +56,11 @@ export function ShopPage({ theme, aisleId }: ShopPageProps) {
 
       <main id="main" tabIndex={-1}>
         {selectedAisle ? (
-          <ShopAisleCatalog aisle={selectedAisle} onAdd={addToBasket} />
+          <ShopAisleCatalog
+            key={selectedAisle.id}
+            aisle={selectedAisle}
+            onAdd={addToBasket}
+          />
         ) : (
           <ShopCatalog />
         )}

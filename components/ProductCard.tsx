@@ -1,23 +1,59 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { CheckIcon, PlusIcon } from "@/components/Icons";
 import type { Product } from "@/lib/content";
 
 type ProductCardProps = {
   product: Product;
   onAdd: (product: Product) => void;
+  index?: number;
 };
 
-export function ProductCard({ product, onAdd }: ProductCardProps) {
+export function ProductCard({
+  product,
+  onAdd,
+  index = 0,
+}: ProductCardProps) {
   const [added, setAdded] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
+  const cardRef = useRef<HTMLElement | null>(null);
   const timer = useRef<number | null>(null);
 
   useEffect(() => {
     return () => {
       if (timer.current) window.clearTimeout(timer.current);
     };
+  }, []);
+
+  useEffect(() => {
+    const node = cardRef.current;
+    if (!node) return;
+
+    if (typeof IntersectionObserver === "undefined") {
+      const frame = window.requestAnimationFrame(() => setIsVisible(true));
+      return () => window.cancelAnimationFrame(frame);
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setIsVisible(true);
+            observer.disconnect();
+            break;
+          }
+        }
+      },
+      {
+        threshold: 0.12,
+        rootMargin: "0px 0px -12% 0px",
+      },
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
   }, []);
 
   const handleAdd = () => {
@@ -32,7 +68,11 @@ export function ProductCard({ product, onAdd }: ProductCardProps) {
     : 0;
 
   return (
-    <article className="product-card">
+    <article
+      ref={cardRef}
+      className={`product-card ${isVisible ? "is-visible" : ""}`}
+      style={{ "--card-i": index % 4 } as CSSProperties}
+    >
       <div className="product-media">
         <Image
           src={product.image}
