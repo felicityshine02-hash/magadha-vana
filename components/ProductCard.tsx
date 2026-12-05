@@ -16,6 +16,12 @@ export function ProductCard({
   onAdd,
   index = 0,
 }: ProductCardProps) {
+  const options =
+    product.variants && product.variants.length > 0
+      ? product.variants
+      : [{ weight: product.weight, price: product.price, compareAt: product.compareAt }];
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const selected = options[selectedIndex] ?? options[0];
   const [added, setAdded] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const cardRef = useRef<HTMLElement | null>(null);
@@ -57,14 +63,19 @@ export function ProductCard({
   }, []);
 
   const handleAdd = () => {
-    onAdd(product);
+    onAdd({
+      ...product,
+      weight: selected.weight,
+      price: selected.price,
+      compareAt: selected.compareAt,
+    });
     setAdded(true);
     if (timer.current) window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setAdded(false), 1600);
   };
 
-  const discount = product.compareAt
-    ? Math.round(((product.compareAt - product.price) / product.compareAt) * 100)
+  const discount = selected.compareAt
+    ? Math.round(((selected.compareAt - selected.price) / selected.compareAt) * 100)
     : 0;
 
   return (
@@ -78,7 +89,7 @@ export function ProductCard({
           src={product.image}
           alt={`${product.name} by Magadha Vana`}
           fill
-          sizes="(max-width: 959px) 50vw, 280px"
+          sizes="(max-width: 640px) 132px, (max-width: 959px) 190px, 280px"
         />
         <span className="product-shade" aria-hidden="true" />
         {product.badge ? <span className="product-badge">{product.badge}</span> : null}
@@ -86,25 +97,41 @@ export function ProductCard({
           <span className="product-save">Save {discount}%</span>
         ) : null}
       </div>
+
       <div className="product-body">
         <p className="product-kicker">
           {product.kicker ??
             (product.category === "cacao" ? "Cacao trail mix" : "Farm pantry")}
-          <span aria-hidden="true">·</span>
-          {product.weight}
         </p>
         <h3>{product.name}</h3>
         <p className="product-note">{product.note}</p>
+
         <div className="product-foot">
-          <p className="product-price">
-            <strong>₹{product.price}</strong>
-            {product.compareAt ? <s>₹{product.compareAt}</s> : null}
-          </p>
+          <div
+            className="weight-options"
+            role="group"
+            aria-label={`Choose a weight for ${product.name}`}
+          >
+            {options.map((option, optionIndex) => (
+              <button
+                key={option.weight}
+                type="button"
+                className={`weight-option ${optionIndex === selectedIndex ? "is-active" : ""}`}
+                onClick={() => setSelectedIndex(optionIndex)}
+                aria-pressed={optionIndex === selectedIndex}
+              >
+                <span>{option.weight}</span>
+                <strong>₹{option.price}</strong>
+                {option.compareAt ? <s>₹{option.compareAt}</s> : null}
+              </button>
+            ))}
+          </div>
+
           <button
             type="button"
             className={`add-btn ${added ? "is-added" : ""}`}
             onClick={handleAdd}
-            aria-label={`Add ${product.name} to basket`}
+            aria-label={`Add ${product.name} (${selected.weight}) to basket`}
           >
             {added ? (
               <>

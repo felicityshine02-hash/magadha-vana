@@ -174,6 +174,12 @@ export const slides: Slide[] = [
 
 export type ProductCategory = "cacao" | "pantry";
 
+export type ProductVariant = {
+  weight: string;
+  price: number;
+  compareAt?: number;
+};
+
 export type Product = {
   id: string;
   name: string;
@@ -186,6 +192,7 @@ export type Product = {
   badge?: string;
   image: string;
   bestseller?: boolean;
+  variants?: ProductVariant[];
 };
 
 export const products: Product[] = [
@@ -338,15 +345,27 @@ function pickProduct(id: string, kicker?: string): Product {
 export const shopAisles: ShopAisle[] = [
   {
     id: "spice",
-    title: "Spice",
+    title: "Spices",
     subtitle: "Pepper, kokum, galangal & whole harvest spices.",
     image: "/images/hero-food-processing.jpg",
     imageAlt:
       "Brass bowl of golden farm spices and stone-milled powders with heirloom turmeric roots and glass jars",
     imagePosition: "center 60%",
     items: [
-      pickProduct("malabar-pepper", "Farm spice"),
-      pickProduct("kokum-rinds", "Farm spice"),
+      {
+        ...pickProduct("malabar-pepper", "Farm spice"),
+        variants: [
+          { weight: "100 gm", price: 260 },
+          { weight: "250 gm", price: 620 },
+        ],
+      },
+      {
+        ...pickProduct("kokum-rinds", "Farm spice"),
+        variants: [
+          { weight: "100 gm", price: 240 },
+          { weight: "250 gm", price: 560 },
+        ],
+      },
       {
         id: "wild-galangal",
         name: "Sun-dried Galangal",
@@ -357,6 +376,10 @@ export const shopAisles: ShopAisle[] = [
         note: "Aromatic rhizomes dug from under the forest canopy and slow-cured whole.",
         badge: "Root harvest",
         image: "/images/farm-galangal.jpg",
+        variants: [
+          { weight: "100 gm", price: 290 },
+          { weight: "250 gm", price: 680 },
+        ],
       },
       {
         id: "forest-spice-trio",
@@ -369,6 +392,10 @@ export const shopAisles: ShopAisle[] = [
         note: "Black pepper, sun-dried kokum and warm coastal whole spices packed together.",
         badge: "Harvest bundle",
         image: "/images/hero-products.jpg",
+        variants: [
+          { weight: "100 gm", price: 270 },
+          { weight: "250 gm", price: 630, compareAt: 720 },
+        ],
       },
     ],
   },

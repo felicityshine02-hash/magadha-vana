@@ -33,7 +33,7 @@ export function ShopPage({ theme, aisleId }: ShopPageProps) {
   const addToBasket = (product: Product) => {
     const nextCount = cartCount + 1;
     setCartCount(nextCount);
-    setToast(`${product.name} added · ${nextCount} in your basket`);
+    setToast(`${product.name} (${product.weight}) added · ${nextCount} in your basket`);
     setToastKey((key) => key + 1);
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToast(""), 3000);

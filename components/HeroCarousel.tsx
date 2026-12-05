@@ -40,19 +40,8 @@ export function HeroCarousel() {
     let frame = 0;
     let lastProgress = -1;
 
-    const isFullscreenHero = () =>
-      window.innerWidth <= 820 && window.innerHeight >= 560;
-
     const measure = () => {
       frame = 0;
-      // The mobile hero fills the viewport and uses no scroll parallax.
-      if (isFullscreenHero()) {
-        if (lastProgress !== 0) {
-          lastProgress = 0;
-          node.style.setProperty("--hero-progress", "0");
-        }
-        return;
-      }
       const travel = Math.max(1, node.offsetTop + node.offsetHeight);
       const progress = Math.min(1, Math.max(0, window.scrollY / travel));
 
@@ -62,7 +51,6 @@ export function HeroCarousel() {
     };
 
     const schedule = () => {
-      if (isFullscreenHero()) return;
       if (frame) return;
       frame = window.requestAnimationFrame(measure);
     };
@@ -75,30 +63,6 @@ export function HeroCarousel() {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       if (frame) window.cancelAnimationFrame(frame);
-    };
-  }, []);
-
-  // Keep the mobile hero content clear of the overlaid site header.
-  useEffect(() => {
-    const node = wrapRef.current;
-    if (!node) return;
-
-    const header = document.querySelector<HTMLElement>(".site-header");
-    if (!header) return;
-
-    const update = () => {
-      node.style.setProperty("--nav-h", `${header.offsetHeight}px`);
-    };
-
-    update();
-    const observer =
-      typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
-    observer?.observe(header);
-    window.addEventListener("resize", update);
-
-    return () => {
-      observer?.disconnect();
-      window.removeEventListener("resize", update);
     };
   }, []);
 
