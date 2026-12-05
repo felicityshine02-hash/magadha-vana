@@ -32,6 +32,24 @@ export function ArrowLeft(props: IconProps) {
   );
 }
 
+export function ArrowUp(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M12 20V5" />
+      <path d="m6 11 6-6 6 6" />
+    </svg>
+  );
+}
+
+export function ArrowDown(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M12 4v15" />
+      <path d="m6 13 6 6 6-6" />
+    </svg>
+  );
+}
+
 export function ArrowUpRight(props: IconProps) {
   return (
     <svg {...base} {...props}>

@@ -123,9 +123,11 @@ export function SiteNav({ theme, cartCount, page = "landing" }: SiteNavProps) {
             >
               <Bag width={18} height={18} />
               <span className="bag-label">Basket</span>
-              <span className="bag-count" aria-hidden="true">
-                {cartCount}
-              </span>
+              {cartCount > 0 ? (
+                <span className="bag-count" aria-hidden="true">
+                  {cartCount}
+                </span>
+              ) : null}
             </Link>
           </div>
         </div>

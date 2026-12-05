@@ -2008,28 +2008,6 @@
     font-size: 13.8px;
   }
 
-  .hero-wrap {
-    --main-w: 58vw;
-    --slide-gap: 7px;
-    --side-w: clamp(
-      44px,
-      calc((100vw - 28px - var(--main-w) - var(--slide-gap) * 4) / 4),
-      130px
-    );
-  }
-
-  .hero-slide {
-    height: clamp(473px, 66vw, 550px);
-  }
-
-  .hero-inner {
-    padding: 28px 24px;
-  }
-
-  .hero-copy {
-    max-width: 100%;
-  }
-
   .split,
   .story-grid {
     grid-template-columns: 1fr;
@@ -2107,28 +2085,13 @@
     max-width: 20ch;
   }
 
-  .hero-slide {
-    height: auto;
-    min-height: 516px;
-    align-items: center;
-    align-items: safe center;
-  }
-
-  .hero-inner {
-    padding: 24px 18px;
-  }
-
-  .hero-copy {
-    max-width: 100%;
-  }
-
   .bird-card {
     min-height: 330px;
   }
 
   .story-band {
-    --swoosh-reach: clamp(28px, 8vw, 52px);
-    --swoosh-lift: 9px;
+    --swoosh-reach: clamp(36px, 10vw, 64px);
+    --swoosh-lift: 11px;
 
     min-height: clamp(430px, 108vw, 540px);
   }
@@ -2231,25 +2194,6 @@
     align-items: flex-start;
     flex-direction: column;
   }
-
-  .hero-wrap {
-    --main-w: 64vw;
-    --slide-gap: 4px;
-    --side-w: clamp(
-      20px,
-      calc((100vw - 16px - var(--main-w) - var(--slide-gap) * 4) / 4),
-      52px
-    );
-  }
-
-  .hero-slide {
-    height: auto;
-    min-height: 480px;
-  }
-
-  .hero-bar {
-    gap: 12px;
-  }
 }
 
 @media (max-width: 520px) {
@@ -2298,65 +2242,6 @@
   .btn svg {
     width: 13px;
     height: 13px;
-  }
-
-  .hero-slide {
-    height: auto;
-    min-height: 456px;
-  }
-
-  .hero-inner {
-    padding: 18px 15px 20px;
-  }
-
-  .hero-title {
-    margin: 0 0 10px;
-    font-size: clamp(1.08rem, 4.5vw, 1.35rem);
-    line-height: 1.12;
-  }
-
-  .theme-cacao .hero-title,
-  .theme-honey .hero-title {
-    font-size: clamp(1.08rem, 4.5vw, 1.35rem);
-  }
-
-  .hero-text {
-    margin-bottom: 14px;
-    font-size: 0.78rem;
-    line-height: 1.52;
-  }
-
-  .hero-actions {
-    gap: 7px;
-    margin-bottom: 0;
-  }
-
-  .hero-actions .btn {
-    flex: 0 1 auto;
-    padding: 8px 11px;
-    font-size: 9.5px;
-  }
-
-  .hero-tag {
-    top: 12px;
-    left: 12px;
-    padding: 6px 9px;
-    font-size: 7.5px;
-  }
-
-  .hero-stamp {
-    top: 12px;
-    right: 12px;
-    padding: 6px 9px;
-    font-size: 7.5px;
-  }
-
-  .hero-dot {
-    width: 24px;
-  }
-
-  .hero-dot.is-active {
-    width: 44px;
   }
 
   .eyebrow {
@@ -2641,9 +2526,7 @@
   .aisle-card,
   .aisle-swoosh,
   .aisle-card-aura,
-  .product-card,
-  .hero-wrap,
-  .hero-media {
+  .product-card {
     opacity: 1;
     filter: none;
     transform: none !important;

@@ -60,11 +60,11 @@ function BandAction({
 }
 
 function StoryBand({ item }: { item: StorySectionItem }) {
-  const sectionRef = useRef<HTMLElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const node = sectionRef.current;
+    const node = contentRef.current;
     if (!node) return;
 
     if (typeof IntersectionObserver === "undefined") {
@@ -75,7 +75,11 @@ function StoryBand({ item }: { item: StorySectionItem }) {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          // Reveal only once at least 40% of the band's image is on screen.
+          // The text sits inside the full-bleed image, so it can only be 40%
+          // visible after more than 40% of that image is on screen. Waiting on
+          // the text itself makes sure the slide-in actually plays in view on
+          // phones, where the band is too short for the whole animation to be
+          // seen when the image alone crosses 40%.
           if (entry.intersectionRatio >= 0.4) {
             setIsVisible(true);
             observer.disconnect();
@@ -84,8 +88,7 @@ function StoryBand({ item }: { item: StorySectionItem }) {
         }
       },
       {
-        threshold: [0, 0.4],
-        rootMargin: "0px",
+        threshold: 0.4,
       },
     );
 
@@ -99,7 +102,6 @@ function StoryBand({ item }: { item: StorySectionItem }) {
 
   return (
     <section
-      ref={sectionRef}
       id={item.id}
       style={bandStyle}
       className={`story-band is-${item.align} ${isVisible ? "is-visible" : ""}`}
@@ -117,7 +119,7 @@ function StoryBand({ item }: { item: StorySectionItem }) {
       </div>
 
       <div className="wrap story-band-wrap">
-        <div className="story-band-content">
+        <div ref={contentRef} className="story-band-content">
           <p className="eyebrow story-band-swoosh story-band-eyebrow">
             {item.eyebrow}
           </p>
