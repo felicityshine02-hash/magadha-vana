@@ -12,11 +12,10 @@ import { ArrowLeft, ArrowRight } from "@/components/Icons";
 import { slides } from "@/lib/content";
 
 const CLONE_COUNT = 3;
-const COLLAPSE_MS = 180;
 const MOVE_MS = 380;
 const SETTLE_BUFFER = 100;
 
-type Phase = "idle" | "collapsing" | "moving";
+type Phase = "idle" | "moving";
 
 type DragState = {
   active: boolean;
@@ -51,7 +50,6 @@ export function HeroCarousel() {
 
   const [phase, setPhase] = useState<Phase>("idle");
   const [trackIndex, setTrackIndex] = useState(CLONE_COUNT);
-  const [settledTrack, setSettledTrack] = useState(CLONE_COUNT);
   const [instant, setInstant] = useState(false);
   const [dragging, setDragging] = useState(false);
 
@@ -79,8 +77,8 @@ export function HeroCarousel() {
     }
   }, []);
 
-  // The move is finished: reveal the new centre card, and silently jump from a
-  // cloned end back onto the matching real slide.
+  // The move is finished: silently jump from a cloned end back onto the
+  // matching real slide.
   const settle = useCallback(() => {
     clearPhaseTimer();
 
@@ -92,7 +90,6 @@ export function HeroCarousel() {
       setTrackIndex(nextTrack);
     }
 
-    setSettledTrack(nextTrack);
     applyPhase("idle");
   }, [applyPhase, clearPhaseTimer, count]);
 
@@ -103,24 +100,15 @@ export function HeroCarousel() {
       if (targetTrack < 0 || targetTrack >= trackSlides.length) return;
 
       clearPhaseTimer();
-      applyPhase("collapsing");
+      applyPhase("moving");
 
-      const collapseDelay = prefersReducedMotion() ? 0 : COLLAPSE_MS;
+      indexRef.current = targetTrack;
+      setTrackIndex(targetTrack);
 
-      // 1. The current slide drops back into the carousel first.
-      phaseTimer.current = window.setTimeout(() => {
-        applyPhase("moving");
-
-        // 2. Then the reel slides to the next card.
-        indexRef.current = targetTrack;
-        setTrackIndex(targetTrack);
-
-        // 3. Once parked, it is safe to pop the new centre card out.
-        phaseTimer.current = window.setTimeout(
-          settle,
-          prefersReducedMotion() ? 40 : MOVE_MS + SETTLE_BUFFER,
-        );
-      }, collapseDelay);
+      phaseTimer.current = window.setTimeout(
+        settle,
+        prefersReducedMotion() ? 40 : MOVE_MS + SETTLE_BUFFER,
+      );
     },
     [applyPhase, clearPhaseTimer, settle, trackSlides.length],
   );
@@ -241,17 +229,11 @@ export function HeroCarousel() {
 
       <svg className="hero-shape-defs" aria-hidden="true" focusable="false">
         <defs>
-          <clipPath id="hero-shape-left" clipPathUnits="objectBoundingBox">
-            <path d="M0,0.006 C0.35,0.012 0.7,0.035 1,0.045 L1,0.955 C0.7,0.965 0.35,0.988 0,0.994 Z" />
+          <clipPath id="hero-rail-arc" clipPathUnits="objectBoundingBox">
+            <path d="M0,0.01 C0,0.01 0.255,0.115 0.5,0.115 C0.745,0.115 1,0.01 1,0.01 L1,0.99 C1,0.99 0.745,0.885 0.5,0.885 C0.255,0.885 0,0.99 0,0.99 Z" />
           </clipPath>
-          <clipPath id="hero-shape-center" clipPathUnits="objectBoundingBox">
-            <path d="M0,0.045 C0.35,0.06 0.65,0.06 1,0.045 L1,0.955 C0.65,0.94 0.35,0.94 0,0.955 Z" />
-          </clipPath>
-          <clipPath id="hero-shape-main" clipPathUnits="objectBoundingBox">
-            <path d="M0,0.012 C0.35,0.03 0.65,0.03 1,0.012 L1,0.988 C0.65,0.97 0.35,0.97 0,0.988 Z" />
-          </clipPath>
-          <clipPath id="hero-shape-right" clipPathUnits="objectBoundingBox">
-            <path d="M0,0.045 C0.3,0.035 0.65,0.012 1,0.006 L1,0.994 C0.65,0.988 0.3,0.965 0,0.955 Z" />
+          <clipPath id="hero-rail-arc-mobile" clipPathUnits="objectBoundingBox">
+            <path d="M0,0.008 C0,0.008 0.255,0.065 0.5,0.065 C0.745,0.065 1,0.008 1,0.008 L1,0.992 C1,0.992 0.745,0.935 0.5,0.935 C0.255,0.935 0,0.992 0,0.992 Z" />
           </clipPath>
         </defs>
       </svg>
@@ -284,19 +266,12 @@ export function HeroCarousel() {
                 itemTrack >= CLONE_COUNT + count;
               const offset = itemTrack - trackIndex;
               const distance = Math.abs(offset);
-              const isPopped = isIdle && itemTrack === settledTrack;
+              const isActive = offset === 0;
               const isFar = distance >= 2;
-              const shape =
-                offset < 0
-                  ? "is-shape-left"
-                  : offset > 0
-                    ? "is-shape-right"
-                    : "is-shape-center";
 
               const className = [
                 "hero-card",
-                shape,
-                isPopped ? "is-popped" : "",
+                isActive ? "is-active" : "",
                 isFar ? "is-far" : "",
               ]
                 .filter(Boolean)
@@ -305,7 +280,7 @@ export function HeroCarousel() {
               return (
                 <li
                   key={`${item.id}-${itemTrack}`}
-                  className={`hero-reel-item ${isPopped ? "is-popped" : ""}`}
+                  className={`hero-reel-item ${isActive ? "is-active" : ""}`}
                   aria-hidden={isClone || undefined}
                 >
                   <article
@@ -339,12 +314,12 @@ export function HeroCarousel() {
                         <p className="hero-card-text">{item.description}</p>
                         <div
                           className="hero-card-actions"
-                          aria-hidden={!isPopped}
+                          aria-hidden={!isActive}
                         >
                           <a
                             className="btn btn-primary"
                             href={item.primary.href}
-                            tabIndex={isPopped ? undefined : -1}
+                            tabIndex={isActive ? undefined : -1}
                           >
                             {item.primary.label}
                             <ArrowRight width={14} height={14} />
@@ -353,7 +328,7 @@ export function HeroCarousel() {
                             <a
                               className="btn btn-ghost"
                               href={item.secondary.href}
-                              tabIndex={isPopped ? undefined : -1}
+                              tabIndex={isActive ? undefined : -1}
                               target={
                                 item.secondary.href.startsWith("http")
                                   ? "_blank"
@@ -372,7 +347,7 @@ export function HeroCarousel() {
                       </div>
                     </div>
 
-                    {!isPopped ? (
+                    {!isActive ? (
                       <button
                         type="button"
                         className="hero-card-hit"
